@@ -1,0 +1,40 @@
+<script>
+    async function startDownload() {
+        let videoUrl = document.getElementById('videoUrl').value;
+        let btn = document.querySelector('.btn-download');
+        let resultArea = document.getElementById('resultArea');
+        let dlLink = document.getElementById('downloadLink');
+
+        if(videoUrl === "") {
+            alert("يا بطل حط الرابط أولاً! 😉");
+            return;
+        }
+
+        btn.innerText = "جاري كسر العلامة المائية... ⚡";
+        btn.disabled = true;
+
+        try {
+            // استدعاء محرك جلب الفيديوهات (API مجاني وسريع)
+            const response = await fetch(`https://api.tiklydown.eu.org/api/download?url=${encodeURIComponent(videoUrl)}`);
+            const data = await response.json();
+
+            if (data.video && data.video.noWatermark) {
+                btn.innerText = "تم الجلب بنجاح! ✅";
+                resultArea.classList.remove('d-none');
+                // هذا هو الرابط المباشر للفيديو بدون حقوق
+                dlLink.href = data.video.noWatermark;
+                dlLink.innerText = "اضغط هنا للتحميل الآن 📥";
+                dlLink.setAttribute('download', 'Ozgur_Video.mp4');
+            } else {
+                alert("تعذر جلب الفيديو، تأكد من الرابط!");
+                btn.innerText = "جرب رابطاً آخر";
+                btn.disabled = false;
+            }
+        } catch (error) {
+            console.error(error);
+            alert("حدث خطأ في الاتصال بالسيرفر!");
+            btn.innerText = "جلب الفيديو (Download)";
+            btn.disabled = false;
+        }
+    }
+</script>
